@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלון מקדים — הגנת הפרטיות · S-Law</title>
+</head>
+<body>
+<style>
+:root{
+  --taupe:#A8998A; --taupe-deep:#8C7B6B; --ink:#463D34; --gold:#B8925A; --gold-soft:#C9A876;
+  --cream:#F5F0E8; --paper:#FBF9F5; --line:#E7DFD3; --muted:#8a7f72;
+  --bg:#F3EEE6; --card:#ffffff; --field:#ffffff; --field-line:#DED5C7;
+  --text:#463D34; --text-soft:#6a6055; --heading:#3a322a;
+  --chip:#F5F0E8; --chip-line:#E2D8C8; --chip-on-bg:#463D34; --chip-on-text:#F7F2EA;
+  --good:#5c7a52; --warn:#b3742c; --crit:#a24a3c;
+  --serif:"David Libre","David","Frank Ruehl CLM","Frank Ruehl","Times New Roman",serif;
+  --sans:"Segoe UI","Assistant","Arial Hebrew",Arial,sans-serif;
+  --latin:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --radius:14px; --shadow:0 1px 2px rgba(70,61,52,.04), 0 8px 30px rgba(70,61,52,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --taupe:#b9a893; --taupe-deep:#c9b9a3; --ink:#eee6da; --gold:#cda96e; --gold-soft:#b8925a;
+    --cream:#2c261f; --paper:#241f19; --line:#3a332b; --muted:#a79c8c;
+    --bg:#1c1813; --card:#25201a; --field:#221d17; --field-line:#463d33;
+    --text:#ece3d6; --text-soft:#b6ab9b; --heading:#f2ebde;
+    --chip:#2c261f; --chip-line:#463d33; --chip-on-bg:#cda96e; --chip-on-text:#1c1813;
+    --good:#8fb07f; --warn:#dd9a4e; --crit:#d98374;
+  }
+}
+:root[data-theme="dark"]{
+  --taupe:#b9a893; --taupe-deep:#c9b9a3; --ink:#eee6da; --gold:#cda96e; --gold-soft:#b8925a;
+  --cream:#2c261f; --paper:#241f19; --line:#3a332b; --muted:#a79c8c;
+  --bg:#1c1813; --card:#25201a; --field:#221d17; --field-line:#463d33;
+  --text:#ece3d6; --text-soft:#b6ab9b; --heading:#f2ebde;
+  --chip:#2c261f; --chip-line:#463d33; --chip-on-bg:#cda96e; --chip-on-text:#1c1813;
+  --good:#8fb07f; --warn:#dd9a4e; --crit:#d98374;
+}
+:root[data-theme="light"]{
+  --taupe:#A8998A; --taupe-deep:#8C7B6B; --ink:#463D34; --gold:#B8925A; --gold-soft:#C9A876;
+  --cream:#F5F0E8; --paper:#FBF9F5; --line:#E7DFD3; --muted:#8a7f72;
+  --bg:#F3EEE6; --card:#ffffff; --field:#ffffff; --field-line:#DED5C7;
+  --text:#463D34; --text-soft:#6a6055; --heading:#3a322a;
+  --chip:#F5F0E8; --chip-line:#E2D8C8; --chip-on-bg:#463D34; --chip-on-text:#F7F2EA;
+  --good:#5c7a52; --warn:#b3742c; --crit:#a24a3c;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--text); direction:rtl;
+      font-family:var(--sans); font-size:16px; line-height:1.6;
+      -webkit-font-smoothing:antialiased; }
+.wrap{ max-width:820px; margin:0 auto; padding:26px 18px 140px; }
+
+/* ---------- masthead ---------- */
+.mast{ text-align:center; padding:14px 0 4px; }
+.mast img{ width:340px; max-width:78%; height:auto; }
+.mast .kicker{ font-family:var(--sans); font-size:11px; letter-spacing:5px; color:var(--gold);
+      font-weight:700; margin-top:10px; }
+.mast h1{ font-family:var(--serif); font-weight:700; color:var(--heading);
+      font-size:clamp(24px,5.4vw,34px); line-height:1.25; margin:8px auto 6px; text-wrap:balance;
+      display:inline-block; padding-bottom:10px; border-bottom:2px solid var(--gold); }
+.mast .sub{ color:var(--text-soft); font-size:15px; max-width:60ch; margin:10px auto 0; text-wrap:pretty; }
+
+.callout{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+      padding:14px 16px; margin:20px 0 6px; font-size:13.5px; color:var(--text-soft); line-height:1.65; }
+.callout b{ color:var(--heading); font-weight:700; }
+.callout .lock{ color:var(--gold); font-weight:700; }
+
+/* ---------- progress ---------- */
+.progress{ position:sticky; top:0; z-index:30; background:linear-gradient(var(--bg) 72%, transparent);
+      padding:12px 0 10px; margin-bottom:6px; }
+.bar{ height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.bar > i{ display:block; height:100%; width:0%; border-radius:99px;
+      background:linear-gradient(90deg,var(--taupe),var(--gold)); transition:width .35s ease; }
+.bar-label{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted);
+      margin-top:6px; font-variant-numeric:tabular-nums; }
+
+/* ---------- cards ---------- */
+.card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:20px 20px 18px; margin:16px 0; }
+.card > h2{ font-family:var(--serif); font-weight:700; color:var(--heading); font-size:20px;
+      margin:0 0 2px; display:flex; align-items:baseline; gap:10px; }
+.card > h2 .n{ font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:1px;
+      color:var(--gold); border:1.5px solid var(--gold-soft); border-radius:99px;
+      padding:2px 9px; flex:none; }
+.card > .hint{ color:var(--muted); font-size:13px; margin:2px 0 14px; }
+.card > h2 + .hint{ margin-top:4px; }
+
+/* ---------- questions ---------- */
+.q{ border:0; padding:0; margin:0 0 16px; }
+.q:last-child{ margin-bottom:2px; }
+.q > legend, .q > .qlabel{ font-weight:600; color:var(--heading); font-size:15px;
+      padding:0; margin:0 0 9px; line-height:1.45; }
+.q . q-sub{ color:var(--muted); font-weight:400; font-size:13px; }
+.multi-note{ font-size:12px; color:var(--muted); margin:-4px 0 9px; }
+
+.opts{ display:flex; flex-wrap:wrap; gap:8px; }
+.opts.col{ flex-direction:column; align-items:stretch; }
+.opt{ position:relative; display:flex; align-items:center; gap:9px; cursor:pointer;
+      background:var(--chip); border:1.5px solid var(--chip-line); border-radius:10px;
+      padding:9px 13px; font-size:14px; color:var(--text); transition:all .15s ease; user-select:none; }
+.opt:hover{ border-color:var(--taupe); }
+.opt input{ position:absolute; opacity:0; width:1px; height:1px; }
+.opt .mark{ flex:none; width:17px; height:17px; border:1.6px solid var(--taupe);
+      border-radius:5px; display:grid; place-items:center; transition:all .15s ease; }
+.opt input[type=radio] + .mark{ border-radius:50%; }
+.opt .mark::after{ content:""; width:9px; height:9px; border-radius:3px; transform:scale(0);
+      background:var(--chip-on-text); transition:transform .15s ease; }
+.opt input[type=radio] + .mark::after{ border-radius:50%; }
+.opt input:checked + .mark{ background:var(--chip-on-bg); border-color:var(--chip-on-bg); }
+.opt input:checked + .mark::after{ transform:scale(1); }
+.opt:has(input:checked){ background:var(--chip-on-bg); border-color:var(--chip-on-bg); color:var(--chip-on-text); }
+.opt:has(input:checked) .mark{ border-color:var(--chip-on-text); }
+.opt input:focus-visible + .mark{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* sensitive group tint */
+.q.sensitive .opt:has(input:checked){ background:var(--taupe-deep); border-color:var(--taupe-deep); }
+
+/* text inputs */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+@media (max-width:540px){ .grid2{ grid-template-columns:1fr; } }
+.field label{ display:block; font-weight:600; color:var(--heading); font-size:13.5px; margin:0 0 5px; }
+input[type=text], input[type=date], textarea, select{
+      width:100%; font-family:var(--sans); font-size:14.5px; color:var(--text);
+      background:var(--field); border:1.5px solid var(--field-line); border-radius:10px;
+      padding:10px 12px; transition:border-color .15s ease; }
+textarea{ resize:vertical; min-height:74px; line-height:1.6; }
+input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(184,146,90,.16); }
+.field{ margin-bottom:2px; }
+
+/* conditional reveal */
+.reveal{ display:none; margin-top:12px; padding:13px 14px; border-radius:10px;
+      background:var(--paper); border:1px dashed var(--field-line); }
+.reveal.on{ display:block; animation:fade .25s ease; }
+@keyframes fade{ from{ opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;} }
+.reveal .q:last-child{ margin-bottom:0; }
+
+/* ---------- actions ---------- */
+.actions{ position:fixed; inset:auto 0 0 0; z-index:40; background:var(--card);
+      border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(70,61,52,.08);
+      padding:12px 16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.btn{ font-family:var(--sans); font-size:14.5px; font-weight:700; border-radius:11px;
+      padding:11px 20px; cursor:pointer; border:1.5px solid transparent; transition:all .15s ease; }
+.btn.primary{ background:linear-gradient(180deg,var(--taupe),var(--taupe-deep)); color:#fff; }
+.btn.primary:hover{ filter:brightness(1.06); }
+.btn.ghost{ background:transparent; border-color:var(--field-line); color:var(--text); }
+.btn.ghost:hover{ border-color:var(--taupe); }
+.btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* ---------- summary modal ---------- */
+.modal{ position:fixed; inset:0; z-index:60; background:rgba(40,34,28,.55); display:none;
+      align-items:center; justify-content:center; padding:18px; }
+.modal.on{ display:flex; }
+.sheet{ background:var(--card); border:1px solid var(--line); border-radius:16px; width:min(760px,100%);
+      max-height:90vh; overflow:auto; padding:22px; box-shadow:0 30px 80px rgba(0,0,0,.3); }
+.sheet h3{ font-family:var(--serif); font-size:21px; color:var(--heading); margin:0 0 4px; }
+.sheet p.lead{ color:var(--text-soft); font-size:13.5px; margin:0 0 14px; }
+.sheet textarea{ min-height:260px; font-family:ui-monospace,"Consolas",monospace; font-size:12.5px; direction:rtl; }
+.sheet .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.copied{ color:var(--good); font-weight:700; font-size:13px; align-self:center; }
+
+/* ---------- firm-only indication ---------- */
+.firm{ margin-top:26px; border:1.5px dashed var(--field-line); border-radius:var(--radius);
+      background:var(--paper); overflow:hidden; }
+.firm > summary{ cursor:pointer; list-style:none; padding:13px 16px; font-weight:700; font-size:13.5px;
+      color:var(--muted); display:flex; align-items:center; gap:9px; }
+.firm > summary::-webkit-details-marker{ display:none; }
+.firm > summary .tag{ font-size:10.5px; letter-spacing:1.5px; color:var(--gold);
+      border:1px solid var(--gold-soft); border-radius:99px; padding:2px 8px; }
+.firm[open] > summary{ border-bottom:1px solid var(--line); }
+.firm .body{ padding:16px; }
+.verdict{ display:flex; gap:12px; align-items:flex-start; padding:13px 14px; border-radius:11px;
+      margin:0 0 10px; border:1px solid var(--line); background:var(--card); }
+.verdict .dot{ flex:none; width:12px; height:12px; border-radius:50%; margin-top:6px; }
+.v-crit .dot{ background:var(--crit);} .v-warn .dot{ background:var(--warn);} .v-good .dot{ background:var(--good);}
+.verdict .t{ font-weight:700; color:var(--heading); font-size:15px; }
+.verdict .d{ font-size:13px; color:var(--text-soft); margin-top:3px; line-height:1.55; }
+.verdict .law{ font-size:11.5px; color:var(--muted); margin-top:5px; font-variant-numeric:tabular-nums; }
+.firm .disc{ font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5; }
+
+/* ---------- footer ---------- */
+.foot{ text-align:center; margin-top:30px; padding-top:16px; border-top:1px solid var(--line); }
+.foot .firmname{ font-family:var(--latin); font-size:22px; font-weight:600; color:var(--taupe-deep); letter-spacing:.4px; }
+.foot .addr{ font-family:var(--latin); font-size:14px; color:var(--muted); }
+.foot .contact{ font-size:11.5px; color:var(--muted); margin-top:5px; letter-spacing:.3px; }
+
+@media print{
+  .actions,.progress,.firm{ display:none !important; }
+  body{ background:#fff; } .card{ box-shadow:none; break-inside:avoid; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <img src="data:image/png;base64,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" alt="S-Law">
+    <div class="kicker">הגנת הפרטיות · תיקון 13</div>
+    <h1>שאלון מקדים — מיפוי מאגרי מידע וחובת רישום</h1>
+    <p class="sub">שאלון זה נועד למפות את פעילות עיבוד המידע האישי בעסק, ולבחון אם קמה חובת רישום מאגר, חובת הודעה לרשות או חובת מינוי ממונה על הגנת הפרטיות — לאור תיקון 13 לחוק הגנת הפרטיות, שנכנס לתוקף ב־14 באוגוסט 2025. מומלץ למלא בפירוט; בכל שאלה לא ברורה נשמח להבהיר.</p>
+  </header>
+
+  <div class="callout">
+    <b>איך זה עובד.</b> ממלאים את השאלון, לוחצים על <b>«יצירת סיכום»</b> בתחתית, ומעבירים את הסיכום למשרד. עו״ד סשה בוגטירוב תבחן את התשובות ותשיב הכרעה משפטית מנומקת בדבר חובות הרישום וההודעה.
+    <br><span class="lock">🔒 פרטיות המילוי:</span> התשובות מעובדות במלואן בדפדפן שלך ואינן נשלחות לשום שרת אוטומטית — עד שתבחר/י להעביר את הסיכום.
+  </div>
+
+  <div class="progress">
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="bar-label"><span>התקדמות מילוי</span><span id="barpct">0%</span></div>
+  </div>
+
+  <form id="qform" novalidate>
+
+  <!-- A. IDENTITY -->
+  <section class="card">
+    <h2><span class="n">א</span>פרטי הארגון וממלא/ת הטופס</h2>
+    <div class="grid2">
+      <div class="field"><label for="bizName">שם העסק / הארגון</label><input type="text" id="bizName" data-q="שם העסק" autocomplete="organization"></div>
+      <div class="field"><label for="bizId">מספר עוסק / ח.פ.</label><input type="text" id="bizId" data-q="ח.פ / עוסק" inputmode="numeric"></div>
+      <div class="field"><label for="fillName">שם ממלא/ת הטופס</label><input type="text" id="fillName" data-q="ממלא הטופס" autocomplete="name"></div>
+      <div class="field"><label for="fillRole">תפקיד</label><input type="text" id="fillRole" data-q="תפקיד"></div>
+      <div class="field"><label for="fillEmail">דוא״ל ליצירת קשר</label><input type="text" id="fillEmail" data-q="דוא\"ל" inputmode="email" autocomplete="email"></div>
+      <div class="field"><label for="fillDate">תאריך</label><input type="date" id="fillDate" data-q="תאריך"></div>
+    </div>
+  </section>
+
+  <!-- B. ORG TYPE + PUBLIC BODY -->
+  <section class="card">
+    <h2><span class="n">ב</span>סוג הארגון ומעמדו</h2>
+    <fieldset class="q" data-key="orgType">
+      <legend>סוג הארגון</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="orgType" value="חברה"><span class="mark"></span><span>חברה</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="עוסק מורשה / עצמאי"><span class="mark"></span><span>עוסק מורשה / עצמאי</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="עמותה / חל\"צ"><span class="mark"></span><span>עמותה / חל״צ</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="גוף ממשלתי / מוסד מדינתי"><span class="mark"></span><span>גוף ממשלתי / מוסד מדינתי</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="רשות מקומית"><span class="mark"></span><span>רשות מקומית</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="תאגיד סטטוטורי"><span class="mark"></span><span>תאגיד סטטוטורי</span></label>
+        <label class="opt"><input type="radio" name="orgType" value="אחר"><span class="mark"></span><span>אחר</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="q" data-key="publicBody">
+      <legend>האם הארגון הוא <b>גוף ציבורי</b> — משרד ממשלתי, רשות מקומית, או גוף הממלא תפקיד ציבורי לפי דין / הכלול בצו הגנת הפרטיות (למשל קופת חולים, בית חולים, מוסד להשכלה גבוהה)? <span class="q-sub">קובע ישירות את חובת הרישום</span></legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="publicBody" value="כן"><span class="mark"></span><span>כן, גוף ציבורי</span></label>
+        <label class="opt"><input type="radio" name="publicBody" value="לא"><span class="mark"></span><span>לא</span></label>
+        <label class="opt"><input type="radio" name="publicBody" value="לא בטוח/ה"><span class="mark"></span><span>לא בטוח/ה</span></label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="bizDesc">פירוט פעילות העסק — תחומו, השירות שהוא מספק, וכיצד הוא פונה למשתמשים / לקוחות / ספקים</label>
+      <textarea id="bizDesc" data-q="תיאור פעילות העסק" placeholder="למשל: פלטפורמת SaaS לניהול משאבי אנוש; אתר מסחר; מרפאה פרטית; אפליקציה לצרכנים…"></textarea>
+    </div>
+  </section>
+
+  <!-- 1. COLLECTION GATE -->
+  <section class="card">
+    <h2><span class="n">1</span>איסוף מידע אישי</h2>
+    <p class="hint">״מידע אישי״ = כל נתון הנוגע לאדם מזוהה או הניתן לזיהוי (שם, ת״ז, מזהה מקוון, מיקום, נתון פיזי/כלכלי/חברתי ועוד).</p>
+    <fieldset class="q" data-key="collects">
+      <legend>האם הארגון אוסף, מחזיק או מעבד מידע אישי?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="collects" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="collects" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 2. DATA TYPES -->
+  <section class="card">
+    <h2><span class="n">2</span>אילו סוגי מידע נאספים</h2>
+    <p class="multi-note">ניתן לסמן יותר מאחד.</p>
+    <fieldset class="q" data-key="dataRegular">
+      <legend>מידע רגיל</legend>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="dataRegular" value="שם, כתובת, טלפון"><span class="mark"></span><span>שם, כתובת, טלפון</span></label>
+        <label class="opt"><input type="checkbox" name="dataRegular" value="כתובת דוא\"ל"><span class="mark"></span><span>כתובת דוא״ל</span></label>
+        <label class="opt"><input type="checkbox" name="dataRegular" value="מזהה מקוון (IP, קוקיז, מזהה מכשיר)"><span class="mark"></span><span>מזהה מקוון (IP / קוקיז / מזהה מכשיר)</span></label>
+        <label class="opt"><input type="checkbox" name="dataRegular" value="צילומים / תמונות"><span class="mark"></span><span>צילומים / תמונות</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="q sensitive" data-key="dataSensitive">
+      <legend>מידע בעל רגישות מיוחדת <span class="q-sub">(ההגדרה המעודכנת בתיקון 13 — כל סימון כאן מעלה משמעותית את רמת החשיפה)</span></legend>
+      <div class="opts col">
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="צנעת חיי משפחה / אישות / נטייה מינית"><span class="mark"></span><span>מידע על צנעת חיי המשפחה, צנעת האישות או הנטייה המינית</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="מצב בריאותי / מידע רפואי"><span class="mark"></span><span>מצב בריאותי / מידע רפואי</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="מידע גנטי"><span class="mark"></span><span>מידע גנטי</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="מזהה ביומטרי"><span class="mark"></span><span>מזהה ביומטרי (לזיהוי/אימות ממוחשב של אדם)</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="מוצא"><span class="mark"></span><span>מידע על מוצאו של אדם</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="עבר פלילי"><span class="mark"></span><span>מידע על עבר פלילי</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="דעות פוליטיות / אמונות דתיות / השקפת עולם"><span class="mark"></span><span>דעות פוליטיות, אמונות דתיות או השקפת עולם</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="הערכת אישיות מקצועית"><span class="mark"></span><span>הערכת אישיות שנערכה מטעם גורם מקצועי</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="נתוני שכר / פעילות פיננסית"><span class="mark"></span><span>נתוני שכר או פעילות פיננסית</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="נתוני מיקום ותעבורה"><span class="mark"></span><span>נתוני מיקום ותעבורה (לפי חוק נתוני תקשורת)</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="מידע החסוי בדין"><span class="mark"></span><span>מידע שחלה עליו חובת סודיות שנקבעה בדין</span></label>
+        <label class="opt"><input type="checkbox" name="dataSensitive" value="אין מידע רגיש"><span class="mark"></span><span>לא נאסף מידע בעל רגישות מיוחדת</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 3. COLLECTION METHOD -->
+  <section class="card">
+    <h2><span class="n">3</span>אופן איסוף המידע</h2>
+    <p class="multi-note">ניתן לסמן יותר מאחד.</p>
+    <fieldset class="q" data-key="collectMethod">
+      <legend>כיצד נאסף המידע?</legend>
+      <div class="opts col">
+        <label class="opt"><input type="checkbox" name="collectMethod" value="נמסר ע\"י האדם עצמו"><span class="mark"></span><span>המידע נמסר על ידי האדם עצמו</span></label>
+        <label class="opt"><input type="checkbox" name="collectMethod" value="נמסר כחלק מהסכם"><span class="mark"></span><span>המידע נמסר כחלק מהסכם עם האדם</span></label>
+        <label class="opt"><input type="checkbox" name="collectMethod" value="ממקורות גלויים לציבור"><span class="mark"></span><span>נאסף ממקורות גלויים לציבור</span></label>
+        <label class="opt"><input type="checkbox" name="collectMethod" value="נמסר ע\"י צד שלישי"><span class="mark"></span><span>מידע על אדם נמסר על ידי צד שלישי</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 4. RELATIONSHIP -->
+  <section class="card">
+    <h2><span class="n">4</span>אופי הקשר עם נושאי המידע</h2>
+    <p class="multi-note">ניתן לסמן יותר מאחד.</p>
+    <fieldset class="q" data-key="relationship">
+      <legend>מהו אופי הקשר עם האנשים שעליהם נאסף מידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="relationship" value="לקוחות / מקבלי שירות"><span class="mark"></span><span>לקוחות / מקבלי שירות</span></label>
+        <label class="opt"><input type="checkbox" name="relationship" value="עובדים"><span class="mark"></span><span>עובדים</span></label>
+        <label class="opt"><input type="checkbox" name="relationship" value="ספקים / שותפים עסקיים"><span class="mark"></span><span>ספקים / שותפים</span></label>
+        <label class="opt"><input type="checkbox" name="relationship" value="קשר אחר"><span class="mark"></span><span>קשר אחר</span></label>
+        <label class="opt"><input type="checkbox" name="relationship" value="לא קיים קשר"><span class="mark"></span><span>לא קיים קשר</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="employeesOnly">
+      <legend>האם המאגר כולל מידע על <b>עובדי הארגון בלבד</b>? <span class="q-sub">רלוונטי לפטור גוף ציבורי מרישום</span></legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="employeesOnly" value="כן — עובדים בלבד"><span class="mark"></span><span>כן — עובדים בלבד</span></label>
+        <label class="opt"><input type="radio" name="employeesOnly" value="לא — גם לקוחות/אחרים"><span class="mark"></span><span>לא — גם לקוחות / אחרים</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 5. SCALE -->
+  <section class="card">
+    <h2><span class="n">5</span>היקף המאגר</h2>
+    <p class="hint">שני קווי סף חשובים בדין: <b>10,000</b> אנשים (רלוונטי לסחר במידע/דיוור) ו־<b>100,000</b> אנשים שלגביהם מוחזק מידע רגיש (רלוונטי לחובת הודעה).</p>
+    <fieldset class="q" data-key="subjectsTotal">
+      <legend>על כמה אנשים בסך הכל מוחזק מידע במאגר?</legend>
+      <div class="opts col">
+        <label class="opt"><input type="radio" name="subjectsTotal" value="0-999"><span class="mark"></span><span>עד 1,000</span></label>
+        <label class="opt"><input type="radio" name="subjectsTotal" value="1000-9999"><span class="mark"></span><span>1,000–9,999</span></label>
+        <label class="opt"><input type="radio" name="subjectsTotal" value="10000-50000"><span class="mark"></span><span>10,000–50,000</span></label>
+        <label class="opt"><input type="radio" name="subjectsTotal" value="50001-100000"><span class="mark"></span><span>50,001–100,000</span></label>
+        <label class="opt"><input type="radio" name="subjectsTotal" value="100001-500000"><span class="mark"></span><span>100,001–500,000</span></label>
+        <label class="opt"><input type="radio" name="subjectsTotal" value="500001+"><span class="mark"></span><span>מעל 500,000</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="sensitiveSubjects">
+      <legend>מתוכם — על כמה אנשים מוחזק <b>מידע בעל רגישות מיוחדת</b>?</legend>
+      <div class="opts col">
+        <label class="opt"><input type="radio" name="sensitiveSubjects" value="0"><span class="mark"></span><span>אין / לא מוחזק מידע רגיש</span></label>
+        <label class="opt"><input type="radio" name="sensitiveSubjects" value="1-100000"><span class="mark"></span><span>עד 100,000</span></label>
+        <label class="opt"><input type="radio" name="sensitiveSubjects" value="100001+"><span class="mark"></span><span>מעל 100,000</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 6. PURPOSE / CLASSIFICATION -->
+  <section class="card">
+    <h2><span class="n">6</span>מטרת המאגר וסיווג הפעילות</h2>
+    <div class="field">
+      <label for="purpose">מהי מטרת המאגר — לשם מה נאסף המידע ומה נעשה בו?</label>
+      <textarea id="purpose" data-q="מטרת המאגר" placeholder="למשל: ניהול לקוחות ומתן שירות; דיוור שיווקי; גיוס עובדים; מחקר…"></textarea>
+    </div>
+    <fieldset class="q" data-key="brokerPurpose">
+      <legend>האם <b>מטרתו העיקרית</b> של המאגר היא איסוף מידע אישי לשם <b>מסירתו לאחר כדרך עיסוק או בתמורה</b> (לרבות שירותי דיוור ישיר / סחר במידע)? <span class="q-sub">שאלת המפתח לחובת הרישום</span></legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="brokerPurpose" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="brokerPurpose" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="monitoring">
+      <legend>האם עיסוקך העיקרי כרוך ב<b>ניטור שוטף ושיטתי של אנשים בהיקף ניכר</b> (מעקב אחר התנהגות / מיקום / פעולות), או ב<b>עיבוד מידע רגיש בהיקף ניכר</b>?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="monitoring" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="monitoring" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="regulatedEntity">
+      <legend>האם הארגון הוא <b>בנק, חברת ביטוח, חברת דירוג/הערכת אשראי, בית חולים או קופת חולים</b>?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="regulatedEntity" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="regulatedEntity" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 7. STORAGE / ACCESS / PROCESSING -->
+  <section class="card">
+    <h2><span class="n">7</span>אחסון, גישה ועיבוד</h2>
+    <fieldset class="q" data-key="storage">
+      <legend>מקום אחסון המידע</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="storage" value="מאגר פנימי"><span class="mark"></span><span>מאגר פנימי</span></label>
+        <label class="opt"><input type="radio" name="storage" value="מאגר חיצוני של ספק (ענן)"><span class="mark"></span><span>מאגר חיצוני של ספק (ענן)</span></label>
+        <label class="opt"><input type="radio" name="storage" value="גם וגם"><span class="mark"></span><span>גם וגם</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="access">
+      <legend>מי מורשה לגשת למידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="access" value="רק עובדים שהוסמכו"><span class="mark"></span><span>רק עובדים שהוסמכו</span></label>
+        <label class="opt"><input type="radio" name="access" value="כל עובדי הארגון"><span class="mark"></span><span>כל עובדי הארגון</span></label>
+        <label class="opt"><input type="radio" name="access" value="גם גורמים חיצוניים"><span class="mark"></span><span>גם גורמים חיצוניים</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="processor">
+      <legend>מי מעבד את המידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="processor" value="הארגון עצמו"><span class="mark"></span><span>הארגון עצמו</span></label>
+        <label class="opt"><input type="radio" name="processor" value="גם גורם חיצוני (מיקור חוץ)"><span class="mark"></span><span>גם גורם חיצוני (מיקור חוץ)</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 8. RETENTION -->
+  <section class="card">
+    <h2><span class="n">8</span>שמירת מידע ומידע עודף</h2>
+    <fieldset class="q" data-key="retention">
+      <legend>תקופת שמירת המידע</legend>
+      <div class="opts col">
+        <label class="opt"><input type="radio" name="retention" value="רק למשך הזמן הנדרש למטרה"><span class="mark"></span><span>רק למשך הזמן הנדרש למטרה</span></label>
+        <label class="opt"><input type="radio" name="retention" value="לפרק זמן מוגבל מעבר לנדרש"><span class="mark"></span><span>לפרק זמן מוגבל מעבר לנדרש</span></label>
+        <label class="opt"><input type="radio" name="retention" value="ללא הגבלת זמן"><span class="mark"></span><span>ללא הגבלת זמן</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="excess">
+      <legend>האם מוחזק מידע מעבר לנדרש למטרה?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="excess" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="excess" value="לא"><span class="mark"></span><span>לא</span></label>
+        <label class="opt"><input type="radio" name="excess" value="לא ידוע"><span class="mark"></span><span>לא ידוע</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 9. LEGAL BASIS -->
+  <section class="card">
+    <h2><span class="n">9</span>בסיס חוקי, הסכמה וחלופות</h2>
+    <fieldset class="q" data-key="consentBasis">
+      <legend>האם איסוף המידע נעשה על בסיס הסכמת האדם?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="consentBasis" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="consentBasis" value="לא"><span class="mark"></span><span>לא</span></label>
+        <label class="opt"><input type="radio" name="consentBasis" value="חלקי / תלוי מקור"><span class="mark"></span><span>חלקי / תלוי מקור</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="alternative">
+      <legend>האם קיימת דרך חלופית להשגת מטרת הארגון ללא עיבוד המידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="alternative" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="alternative" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 10. NOTICE / ACCESS RIGHTS -->
+  <section class="card">
+    <h2><span class="n">10</span>חובת יידוע וזכויות נושא המידע</h2>
+    <fieldset class="q" data-key="noticeContent">
+      <legend>בעת האיסוף, האם נמסר לאדם המידע הבא? <span class="q-sub">(תיקון 13 הרחיב את חובת היידוע)</span></legend>
+      <p class="multi-note">ניתן לסמן יותר מאחד.</p>
+      <div class="opts col">
+        <label class="opt"><input type="checkbox" name="noticeContent" value="חובת מסירה ותוצאת אי-הסכמה"><span class="mark"></span><span>האם קיימת חובה למסור את המידע, ומהי תוצאת אי-ההסכמה</span></label>
+        <label class="opt"><input type="checkbox" name="noticeContent" value="מטרת האיסוף"><span class="mark"></span><span>המטרה שלשמה מבוקש המידע</span></label>
+        <label class="opt"><input type="checkbox" name="noticeContent" value="למי יימסר המידע ומטרות המסירה"><span class="mark"></span><span>למי יימסר המידע ומטרות המסירה</span></label>
+        <label class="opt"><input type="checkbox" name="noticeContent" value="זכות עיון"><span class="mark"></span><span>קיומה של זכות עיון במידע</span></label>
+        <label class="opt"><input type="checkbox" name="noticeContent" value="זכות תיקון"><span class="mark"></span><span>קיומה של זכות לבקש תיקון מידע</span></label>
+        <label class="opt"><input type="checkbox" name="noticeContent" value="לא נמסר יידוע"><span class="mark"></span><span>לא נמסר יידוע / לא בטוח/ה</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="canRefuse">
+      <legend>האם ניתן לסרב למסירת המידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="canRefuse" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="canRefuse" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="accessRight">
+      <legend>האם הארגון מאפשר עיון במידע לפי בקשת נושא המידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="accessRight" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="accessRight" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 11. USES / SHARING -->
+  <section class="card">
+    <h2><span class="n">11</span>שימושים ושיתוף מידע</h2>
+    <fieldset class="q" data-key="otherPurpose">
+      <legend>האם נעשה במידע שימוש נוסף שלא למטרה המקורית שלשמה נאסף?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="otherPurpose" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="otherPurpose" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="sharing">
+      <legend>האם המידע משותף עם גורמים חיצוניים?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="sharing" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="sharing" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+      <div class="reveal" data-when="sharing=כן">
+        <div class="field"><label for="sharingWho">עם מי, ולשם מה?</label><input type="text" id="sharingWho" data-q="שיתוף — עם מי"></div>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="directMail">
+      <legend>האם נעשה שימוש במידע לצורך <b>דיוור ישיר</b> או <b>סחר במידע</b>?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="directMail" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="directMail" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 12. CROSS-BORDER -->
+  <section class="card">
+    <h2><span class="n">12</span>העברות בין־לאומיות</h2>
+    <fieldset class="q" data-key="transferAbroad">
+      <legend>האם המידע מועבר אל מחוץ לישראל?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="transferAbroad" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="transferAbroad" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+      <div class="reveal" data-when="transferAbroad=כן">
+        <fieldset class="q" data-key="transferApproved">
+          <legend>האם ההעברה היא רק למדינות מאושרות (איחוד אירופי / אמנה 108 / Adequacy)?</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="transferApproved" value="כן"><span class="mark"></span><span>כן</span></label>
+            <label class="opt"><input type="radio" name="transferApproved" value="לא"><span class="mark"></span><span>לא</span></label>
+            <label class="opt"><input type="radio" name="transferApproved" value="לא ידוע"><span class="mark"></span><span>לא ידוע</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="q" data-key="transferBasis">
+          <legend>העילה החוקית להעברה <span class="q-sub">(ניתן לסמן יותר מאחד)</span></legend>
+          <div class="opts col">
+            <label class="opt"><input type="checkbox" name="transferBasis" value="דין זר המגן על מידע"><span class="mark"></span><span>קיים דין זר המגן על מידע</span></label>
+            <label class="opt"><input type="checkbox" name="transferBasis" value="הסכמת כלל האנשים"><span class="mark"></span><span>התקבלה הסכמה של כלל האנשים</span></label>
+            <label class="opt"><input type="checkbox" name="transferBasis" value="חיוני להגנה על בריאות/שלמות"><span class="mark"></span><span>ההעברה חיונית להגנה על בריאות / שלמות</span></label>
+            <label class="opt"><input type="checkbox" name="transferBasis" value="העברה לחברת בת"><span class="mark"></span><span>העברה לחברת בת</span></label>
+            <label class="opt"><input type="checkbox" name="transferBasis" value="התחייבות חוזית לשמירה לפי הדין הישראלי"><span class="mark"></span><span>התחייבות חוזית של המקבל לשמירה לפי הדין הישראלי</span></label>
+            <label class="opt"><input type="checkbox" name="transferBasis" value="אחר / אף אחת"><span class="mark"></span><span>אחר / אף אחת מהתשובות</span></label>
+          </div>
+        </fieldset>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="euData">
+      <legend>האם הארגון מקבל מידע אישי מהאיחוד האירופי? <span class="q-sub">(מפעיל תקנות מיוחדות למידע מה־EEA)</span></legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="euData" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="euData" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 13. SPECIAL POPULATIONS / TECH -->
+  <section class="card">
+    <h2><span class="n">13</span>אוכלוסיות וטכנולוגיות רגישות</h2>
+    <fieldset class="q" data-key="minors">
+      <legend>האם נאסף מידע על קטינים?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="minors" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="minors" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="q" data-key="ai">
+      <legend>האם נעשה שימוש בבינה מלאכותית לעיבוד המידע?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="ai" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="ai" value="לא"><span class="mark"></span><span>לא</span></label>
+      </div>
+      <div class="reveal" data-when="ai=כן">
+        <div class="field"><label for="aiDesc">פרט/י בקצרה את השימוש ב־AI</label><input type="text" id="aiDesc" data-q="שימוש ב-AI — פירוט"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 14. OTHER REGULATION + NOTES -->
+  <section class="card">
+    <h2><span class="n">14</span>רגולציה נוספת והערות</h2>
+    <fieldset class="q" data-key="otherReg">
+      <legend>האם קיימת רגולציה נוספת החלה על המידע האישי (למשל: פיקוח על שירותים פיננסיים, בריאות, טלקום)?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="otherReg" value="כן"><span class="mark"></span><span>כן</span></label>
+        <label class="opt"><input type="radio" name="otherReg" value="לא"><span class="mark"></span><span>לא</span></label>
+        <label class="opt"><input type="radio" name="otherReg" value="לא ידוע"><span class="mark"></span><span>לא ידוע</span></label>
+      </div>
+      <div class="reveal" data-when="otherReg=כן">
+        <div class="field"><label for="otherRegWhich">איזו רגולציה?</label><input type="text" id="otherRegWhich" data-q="רגולציה נוספת — פירוט"></div>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="notes">הערות נוספות</label>
+      <textarea id="notes" data-q="הערות נוספות" placeholder="כל מידע נוסף שיסייע לנו להעריך את החשיפה…"></textarea>
+    </div>
+  </section>
+
+  </form>
+
+  <!-- FIRM-ONLY INDICATION -->
+  <details class="firm" id="firmPanel">
+    <summary><span class="tag">לשימוש המשרד בלבד</span> אינדיקציה אוטומטית — חובת רישום / הודעה / ממונה</summary>
+    <div class="body" id="firmBody">
+      <p class="hint" style="margin-top:0">האינדיקציה מחושבת מהתשובות שסומנו, ומיועדת לעו״ד בלבד. אין היא נחשפת למי שממלא/ת את הטופס, ואינה נכללת בסיכום שנשלח.</p>
+      <div id="verdicts"></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn ghost" id="btnRecalc">רענון אינדיקציה</button>
+        <button type="button" class="btn ghost" id="btnCopyFull">העתקת סיכום מלא (כולל אינדיקציה)</button>
+      </div>
+      <p class="disc">האינדיקציה אוטומטית ואינה תחליף לבדיקה משפטית. ההכרעה המחייבת נעשית על ידי עו״ד סשה בוגטירוב לאחר עיון בתשובות המלאות.</p>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <div class="firmname">Sasha Bogatirov Adv. Law Firm</div>
+    <div class="addr">Arye Shenkar 1, Herzliya Pituach</div>
+    <div class="contact">Sasha@s-law.io&nbsp;&nbsp;·&nbsp;&nbsp;050-8665824&nbsp;&nbsp;·&nbsp;&nbsp;s-law.io</div>
+  </footer>
+</div>
+
+<div class="actions">
+  <button type="button" class="btn primary" id="btnSummary">יצירת סיכום להעברה למשרד</button>
+  <button type="button" class="btn ghost" id="btnPrint">הדפסה / שמירה כ־PDF</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h3>סיכום השאלון</h3>
+    <p class="lead">שני צעדים לשליחה: <b>1.</b> להוריד את קובץ הסיכום. <b>2.</b> ללחוץ «שליחה במייל למשרד» ולצרף למייל את הקובץ שהורד. ההכרעה המשפטית תישלח בחזרה מ־S-Law.</p>
+    <textarea id="summaryOut" readonly></textarea>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnDownload">⬇ הורדת קובץ הסיכום</button>
+      <button type="button" class="btn primary" id="btnMail">✉ שליחה במייל למשרד</button>
+      <button type="button" class="btn ghost" id="btnCopy">העתקה</button>
+      <button type="button" class="btn ghost" id="btnClose">סגירה</button>
+      <span class="copied" id="copiedMsg" style="display:none">✓ הקובץ הורד — נא לצרף אותו למייל</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var form = document.getElementById('qform');
+
+  // set today's date
+  (function(){
+    var d=document.getElementById('fillDate');
+    try{ var t=new Date(); var p=function(n){return String(n).padStart(2,'0');};
+      d.value=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate()); }catch(e){}
+  })();
+
+  // ---- conditional reveals ----
+  function refreshReveals(){
+    document.querySelectorAll('.reveal[data-when]').forEach(function(rev){
+      var cond=rev.getAttribute('data-when').split('=');
+      var name=cond[0], val=cond[1];
+      var on=!!form.querySelector('input[name="'+name+'"][value="'+val+'"]:checked');
+      rev.classList.toggle('on', on);
+    });
+  }
+
+  // ---- progress ----
+  var cardCount=document.querySelectorAll('.card').length;
+  function refreshProgress(){
+    var cards=document.querySelectorAll('.card'), done=0;
+    cards.forEach(function(c){
+      var touched=false;
+      c.querySelectorAll('input,textarea,select').forEach(function(el){
+        if((el.type==='radio'||el.type==='checkbox')){ if(el.checked) touched=true; }
+        else if(el.value && el.value.trim()) touched=true;
+      });
+      if(touched) done++;
+    });
+    var pct=Math.round(done/cardCount*100);
+    document.getElementById('barfill').style.width=pct+'%';
+    document.getElementById('barpct').textContent=pct+'%';
+  }
+
+  form.addEventListener('input', function(){ refreshReveals(); refreshProgress(); });
+  form.addEventListener('change', function(){ refreshReveals(); refreshProgress(); });
+
+  // ---- helpers to read answers ----
+  function radio(name){ var el=form.querySelector('input[name="'+name+'"]:checked'); return el?el.value:''; }
+  function checks(name){ return Array.prototype.map.call(form.querySelectorAll('input[name="'+name+'"]:checked'),function(e){return e.value;}); }
+  function text(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+
+  // ---- build human summary (answers only, no verdict) ----
+  function buildSummary(){
+    var L=[];
+    L.push('שאלון מקדים — הגנת הפרטיות / חובת רישום מאגר (תיקון 13)');
+    L.push('משרד עו״ד סשה בוגטירוב · S-Law');
+    L.push('נוצר: '+ (text('fillDate')||'') );
+    L.push('════════════════════════════════════════');
+    L.push('');
+    L.push('■ פרטי הארגון');
+    L.push('  שם העסק: '+ (text('bizName')||'—'));
+    L.push('  ח.פ / עוסק: '+ (text('bizId')||'—'));
+    L.push('  ממלא/ת הטופס: '+ (text('fillName')||'—') +'  |  תפקיד: '+ (text('fillRole')||'—'));
+    L.push('  דוא״ל: '+ (text('fillEmail')||'—'));
+    L.push('');
+    L.push('■ סוג ומעמד');
+    L.push('  סוג הארגון: '+ (radio('orgType')||'—'));
+    L.push('  גוף ציבורי: '+ (radio('publicBody')||'—'));
+    L.push('  תיאור פעילות: '+ (text('bizDesc')||'—'));
+    L.push('');
+    L.push('■ איסוף וסוגי מידע');
+    L.push('  אוסף מידע אישי: '+ (radio('collects')||'—'));
+    L.push('  מידע רגיל: '+ (checks('dataRegular').join(' · ')||'—'));
+    L.push('  מידע בעל רגישות מיוחדת: '+ (checks('dataSensitive').join(' · ')||'—'));
+    L.push('  אופן האיסוף: '+ (checks('collectMethod').join(' · ')||'—'));
+    L.push('');
+    L.push('■ קשר והיקף');
+    L.push('  אופי הקשר: '+ (checks('relationship').join(' · ')||'—'));
+    L.push('  עובדים בלבד: '+ (radio('employeesOnly')||'—'));
+    L.push('  כמות אנשים (סה״כ): '+ (labelOf('subjectsTotal')||'—'));
+    L.push('  אנשים עם מידע רגיש: '+ (labelOf('sensitiveSubjects')||'—'));
+    L.push('');
+    L.push('■ מטרה וסיווג');
+    L.push('  מטרת המאגר: '+ (text('purpose')||'—'));
+    L.push('  מטרה עיקרית = מסירה לאחר/סחר/דיוור: '+ (radio('brokerPurpose')||'—'));
+    L.push('  ניטור שיטתי בהיקף ניכר / עיבוד רגיש בהיקף ניכר: '+ (radio('monitoring')||'—'));
+    L.push('  בנק/ביטוח/אשראי/בי״ח/קופ״ח: '+ (radio('regulatedEntity')||'—'));
+    L.push('');
+    L.push('■ אחסון, גישה, עיבוד');
+    L.push('  אחסון: '+ (radio('storage')||'—'));
+    L.push('  הרשאות גישה: '+ (radio('access')||'—'));
+    L.push('  מעבד המידע: '+ (radio('processor')||'—'));
+    L.push('');
+    L.push('■ שמירה ובסיס חוקי');
+    L.push('  תקופת שמירה: '+ (radio('retention')||'—'));
+    L.push('  מידע עודף: '+ (radio('excess')||'—'));
+    L.push('  איסוף על בסיס הסכמה: '+ (radio('consentBasis')||'—'));
+    L.push('  קיימת חלופה לעיבוד: '+ (radio('alternative')||'—'));
+    L.push('');
+    L.push('■ יידוע וזכויות');
+    L.push('  נמסר בעת האיסוף: '+ (checks('noticeContent').join(' · ')||'—'));
+    L.push('  ניתן לסרב למסירה: '+ (radio('canRefuse')||'—'));
+    L.push('  מאפשר עיון לפי בקשה: '+ (radio('accessRight')||'—'));
+    L.push('');
+    L.push('■ שימושים ושיתוף');
+    L.push('  שימוש למטרה שונה: '+ (radio('otherPurpose')||'—'));
+    L.push('  שיתוף עם גורמים חיצוניים: '+ (radio('sharing')||'—') + (text('sharingWho')?(' ('+text('sharingWho')+')'):''));
+    L.push('  דיוור ישיר / סחר במידע: '+ (radio('directMail')||'—'));
+    L.push('');
+    L.push('■ העברות בין־לאומיות');
+    L.push('  העברה מחוץ לישראל: '+ (radio('transferAbroad')||'—'));
+    L.push('  רק למדינות מאושרות: '+ (radio('transferApproved')||'—'));
+    L.push('  עילת ההעברה: '+ (checks('transferBasis').join(' · ')||'—'));
+    L.push('  קבלת מידע מהאיחוד האירופי: '+ (radio('euData')||'—'));
+    L.push('');
+    L.push('■ אוכלוסיות / טכנולוגיה / רגולציה');
+    L.push('  מידע על קטינים: '+ (radio('minors')||'—'));
+    L.push('  שימוש ב־AI: '+ (radio('ai')||'—') + (text('aiDesc')?(' ('+text('aiDesc')+')'):''));
+    L.push('  רגולציה נוספת: '+ (radio('otherReg')||'—') + (text('otherRegWhich')?(' ('+text('otherRegWhich')+')'):''));
+    L.push('');
+    L.push('■ הערות');
+    L.push('  '+ (text('notes')||'—'));
+    return L.join('\n');
+  }
+
+  function labelOf(name){
+    var el=form.querySelector('input[name="'+name+'"]:checked');
+    if(!el) return '';
+    var span=el.parentNode.querySelector('span:last-child');
+    return span?span.textContent.trim():el.value;
+  }
+
+  // ---- automatic indication (firm-only) ----
+  var BIG_TOTAL={'10000-50000':1,'50001-100000':1,'100001-500000':1,'500001+':1};
+  function computeIndication(){
+    var pub=radio('publicBody'), empOnly=radio('employeesOnly'), broker=radio('brokerPurpose');
+    var total=radio('subjectsTotal'), sens=radio('sensitiveSubjects');
+    var mon=radio('monitoring'), reg=radio('regulatedEntity');
+    var eu=radio('euData'), hasSensitive = checks('dataSensitive').filter(function(v){return v!=='אין מידע רגיש';}).length>0 || sens!=='0' && sens!=='';
+    var out=[];
+
+    // REGISTRATION
+    var regPublic = (pub==='כן') && (empOnly!=='כן — עובדים בלבד');
+    var regBroker = (broker==='כן') && BIG_TOTAL[total];
+    if(regPublic || regBroker){
+      var why=[];
+      if(regPublic) why.push('מאגר של גוף ציבורי (שאינו עובדים בלבד)');
+      if(regBroker) why.push('מאגר שמטרתו העיקרית מסירת מידע לאחר/סחר, עם 10,000 אנשים ומעלה');
+      out.push(['crit','נדרש רישום מאגר', why.join('; ')+'.', 'סעיף 8(א) לחוק']);
+    } else if((broker==='כן') && !BIG_TOTAL[total] && total){
+      out.push(['warn','ייתכן רישום — לבדוק סף', 'מטרת סחר/מסירה סומנה, אך לפי הבחירה מספר האנשים נמוך מ־10,000. יש לאמת את המספר המדויק סביב הסף.', 'סעיף 8(א)(2)']);
+    } else if(pub==='לא בטוח/ה'){
+      out.push(['warn','מעמד גוף ציבורי לא ודאי', 'סומן «לא בטוח/ה» בשאלת הגוף הציבורי — יש להכריע ידנית; מאגר של גוף ציבורי חייב ברישום.', 'סעיף 8(א)(1)']);
+    } else if(total){
+      out.push(['good','לכאורה אין חובת רישום', 'לא מתקיימת אף אחת משתי קטגוריות הרישום שנותרו לאחר תיקון 13 (גוף ציבורי / סחר במידע 10K+).', 'סעיף 8(א)']);
+    } else {
+      out.push(['warn','חסרים נתונים', 'לא סומנו כל השדות הקובעים (גוף ציבורי / מטרת סחר / היקף). יש להשלים כדי להכריע.', '']);
+    }
+
+    // NOTIFICATION (only if not already registrable)
+    if(!(regPublic||regBroker)){
+      if(sens==='100001+'){
+        out.push(['crit','נדרשת הודעה לרשות (30 יום)', 'מוחזק מידע בעל רגישות מיוחדת על יותר מ־100,000 איש, והמאגר אינו חייב ברישום — קמה חובת הודעה תוך 30 יום (פרטי בעל שליטה, ממונה, ומסמך הגדרות מאגר).', 'סעיף 8א(ב)']);
+      } else if(sens==='1-100000' && hasSensitive){
+        out.push(['good','אין חובת הודעה', 'מוחזק מידע רגיש אך על 100,000 איש או פחות — סף ההודעה אינו מתקיים.', 'סעיף 8א(ב)']);
+      }
+    }
+
+    // DPO
+    var dpo=[];
+    if(pub==='כן') dpo.push('גוף ציבורי');
+    if(regBroker || (broker==='כן')) dpo.push('סחר/מסירת מידע (10K+)');
+    if(mon==='כן') dpo.push('ניטור שיטתי / עיבוד רגיש בהיקף ניכר');
+    if(reg==='כן') dpo.push('בנק/ביטוח/אשראי/בי״ח/קופ״ח');
+    if(dpo.length){
+      out.push(['crit','נדרש מינוי ממונה על הגנת הפרטיות (DPO)', 'עילות: '+dpo.join('; ')+'.', 'סעיף 17ב1']);
+    } else if(pub&&broker&&mon&&reg){
+      out.push(['good','לכאורה אין חובת מינוי DPO', 'לא זוהתה עילה מבין עילות המינוי.', 'סעיף 17ב1']);
+    }
+
+    // extra flags
+    if(eu==='כן') out.push(['warn','חלות תקנות מידע מה־EEA', 'הארגון מקבל מידע מהאיחוד האירופי — חלות התקנות למידע שהועבר מהאזור הכלכלי האירופי (חובות מוגברות + עיצומים ישירים).', 'תקנות EEA 2023']);
+    if(hasSensitive) out.push(['warn','סיווג אבטחה — לבדוק «רמה גבוהה»', 'קיום מידע רגיש עשוי למקם את המאגר ברמת אבטחה בינונית/גבוהה לפי תקנות אבטחת מידע.', 'תקנות אבטחת מידע']);
+
+    return out;
+  }
+
+  function renderIndication(){
+    var box=document.getElementById('verdicts');
+    var items=computeIndication();
+    box.innerHTML='';
+    items.forEach(function(it){
+      var div=document.createElement('div');
+      div.className='verdict v-'+it[0];
+      div.innerHTML='<span class="dot"></span><div><div class="t"></div><div class="d"></div>'+(it[3]?'<div class="law"></div>':'')+'</div>';
+      div.querySelector('.t').textContent=it[1];
+      div.querySelector('.d').textContent=it[2];
+      if(it[3]) div.querySelector('.law').textContent=it[3];
+      box.appendChild(div);
+    });
+  }
+
+  // ---- events ----
+  document.getElementById('btnSummary').addEventListener('click', function(){
+    document.getElementById('summaryOut').value=buildSummary();
+    document.getElementById('modal').classList.add('on');
+  });
+  document.getElementById('btnClose').addEventListener('click', function(){ document.getElementById('modal').classList.remove('on'); });
+  document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('on'); });
+  document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
+
+  function copyText(t){
+    var ta=document.getElementById('summaryOut');
+    if(navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    ta.value=t; ta.select(); try{document.execCommand('copy');}catch(e){}
+    return Promise.resolve();
+  }
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    var b=this, o=b.textContent;
+    copyText(document.getElementById('summaryOut').value).then(function(){
+      b.textContent='✓ הועתק'; setTimeout(function(){ b.textContent=o; },2000);
+    });
+  });
+
+  function safeName(){
+    var n=text('bizName')||'ללא-שם';
+    n=n.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-').slice(0,40);
+    return 'S-Law-שאלון-פרטיות-'+n+'-'+(text('fillDate')||'')+'.html';
+  }
+  function attachmentHTML(){
+    var esc=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">'
+      +'<title>שאלון מקדים — הגנת הפרטיות · S-Law</title></head>'
+      +'<body style="font-family:David,serif;direction:rtl;max-width:760px;margin:24px auto;padding:0 18px;color:#463D34">'
+      +'<div style="text-align:center;border-bottom:2px solid #B8925A;padding-bottom:10px;margin-bottom:16px">'
+      +'<div style="font-size:22px;font-weight:700;letter-spacing:1px;color:#8C7B6B">S · LAW</div>'
+      +'<div style="font-size:12px;color:#8a7f72">משרד עו״ד סשה בוגטירוב · הגנת הפרטיות</div></div>'
+      +'<pre style="white-space:pre-wrap;font-family:David,serif;font-size:14px;line-height:1.7">'
+      +esc(document.getElementById('summaryOut').value)+'</pre></body></html>';
+  }
+  document.getElementById('btnDownload').addEventListener('click', function(){
+    var blob=new Blob(['﻿'+attachmentHTML()],{type:'text/html;charset=utf-8'});
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=safeName(); document.body.appendChild(a); a.click();
+    document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},1500);
+    var m=document.getElementById('copiedMsg'); m.style.display='inline';
+    setTimeout(function(){ m.style.display='none'; },4000);
+  });
+  document.getElementById('btnMail').addEventListener('click', function(){
+    var biz=text('bizName')||'—';
+    var subj='שאלון מקדים - הגנת הפרטיות - '+biz;
+    var body='שלום,\n\nמצורף סיכום השאלון המקדים בנושא הגנת הפרטיות עבור '+biz+'.\n'
+      +'(נא לצרף למייל את קובץ הסיכום שהורד למכשיר.)\n\nתודה.';
+    window.location.href='mailto:Sasha@s-law.io?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  });
+
+  document.getElementById('firmPanel').addEventListener('toggle', function(){ if(this.open) renderIndication(); });
+  document.getElementById('btnRecalc').addEventListener('click', renderIndication);
+  document.getElementById('btnCopyFull').addEventListener('click', function(){
+    var items=computeIndication();
+    var ind=['','════════════════════════════════════════','■ אינדיקציה אוטומטית (לשימוש המשרד בלבד)'];
+    items.forEach(function(it){ ind.push('  ['+({crit:'חובה',warn:'לבדוק',good:'לכאורה אין'}[it[0]])+'] '+it[1]+' — '+it[2]+(it[3]?(' ['+it[3]+']'):'')); });
+    var full=buildSummary()+'\n'+ind.join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(full); }
+    var b=this; var o=b.textContent; b.textContent='✓ הועתק'; setTimeout(function(){b.textContent=o;},2000);
+  });
+
+  refreshReveals(); refreshProgress();
+})();
+</script>
+
+</body>
+</html>
